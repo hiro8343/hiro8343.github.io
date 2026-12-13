@@ -266,7 +266,8 @@ const CONFIG={
   sheetId:'1uzABVU0-TkTCogesQXERByXPVusmBJg6MRiqsPvPzrA', // 商品スプレッドシートのID
   productGid:'0',          // 商品シートのgid（URLの #gid= の数字）
   makerSheet:'創り手さん',  // 創り手さん紹介用シートの名前（無ければ商品の「創り手さん」列から自動作成）
-  orderEmail:'hiro.mosmos.jp@gmail.com',           // 注文を受け取るメールアドレス（空なら「コピー」だけ表示）
+  orderEndpoint:'',        // 注文受付スクリプト（Apps Script）のURL。入れると注文が自動で届きます
+  orderEmail:'hiro.mosmos.jp@gmail.com',           // 自動受付が無い時だけ使うメールアドレス（空なら「コピー」だけ表示）
   shippingNote:'送料は別途ご案内いたします。'
 };
 /* 読み込めなかった時に表示する保存済みデータ */
@@ -407,7 +408,7 @@ function renderCart(step){
     $('#cartBody').innerHTML=`<p class="muted">ご注文内容を確認して、お客さま情報を入力してください。</p><form class="order" id="orderForm">
      <label>お名前<input name="name" required autocomplete="name"></label><label>メールアドレス<input name="mail" type="email" required autocomplete="email"></label>
      <label>お届け先のご住所<textarea name="addr" rows="3" required autocomplete="street-address"></textarea></label><label>電話番号<input name="tel" type="tel" autocomplete="tel"></label>
-     <label>ご要望（ギフト包装など）<textarea name="note" rows="2"></textarea></label><button class="btn">注文内容をつくる</button></form>`;
+     <label>ご要望（ギフト包装など）<textarea name="note" rows="2"></textarea></label><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"><button class="btn" id="orderBtn">${CONFIG.orderEndpoint?'この内容で注文する':'注文内容をつくる'}</button></form>`;
     $('#cartFoot').innerHTML=`<button class="linkbtn" data-step="list">カートに戻る</button>`;return;
   }
   if(!items.length){$('#cartBody').innerHTML='<p class="empty">カートは空です。<br>素敵な品を見つけてみてください。</p>';$('#cartFoot').innerHTML='';return}
@@ -445,7 +446,21 @@ document.addEventListener('click',e=>{
   else if(t.dataset.pref&&t.classList.contains('linkbtn'))zoomPref(t.dataset.pref);
   else if(t.id==='copyOrder'){navigator.clipboard.writeText($('#otext').textContent).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした。選択してコピーしてください'))}
 });
-document.addEventListener('submit',e=>{if(e.target.id!=='orderForm')return;e.preventDefault();showOrder(Object.fromEntries(new FormData(e.target)))});
+async function sendOrder(f){
+  const btn=$('#orderBtn');btn.disabled=true;btn.textContent='送信しています…';
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  const id='MR'+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  const items=cartItems().map(({p,q})=>({name:p.name,qty:q,price:p.price}));
+  try{
+    await fetch(CONFIG.orderEndpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...f,id,items})});
+    cart={};save();$('#cartCount').textContent='';
+    $('#cartBody').innerHTML=`<div class="empty"><h3 style="font-size:24px;color:var(--ink)">ご注文ありがとうございます</h3><p>注文番号：<b id="oid"></b></p><p>ご入力のメールアドレスに確認メールをお送りしました。お支払い方法とお届け日は、あらためてご連絡いたします。</p></div>`;
+    $('#oid').textContent=id;$('#cartFoot').innerHTML=`<button class="btn" style="width:100%" data-close>閉じる</button>`;
+  }catch(err){
+    btn.disabled=false;btn.textContent='この内容で注文する';toast('送信できませんでした。通信状況をご確認ください');
+  }
+}
+document.addEventListener('submit',e=>{if(e.target.id!=='orderForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(CONFIG.orderEndpoint)sendOrder(f);else{delete f.website;showOrder(f)}});
 
 /* ===== 起動 ===== */
 function renderAll(){renderChips();renderProducts();renderMakers();drawMap();panelAll();renderCart()}
