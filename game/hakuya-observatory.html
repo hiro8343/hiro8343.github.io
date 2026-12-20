@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>最期の5分 ― 白夜天文台の40人 ―</title>
+<style>
+:root{
+  --bg:#0d1017; --panel:#171c28; --panel2:#1f2637; --line:#2c3550;
+  --text:#e8e4d8; --muted:#9aa3b8; --accent:#a8c8ec; --accent2:#e0a458;
+  --good:#6fce8e; --bad:#e06c6c; --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0; background:var(--bg); color:var(--text);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; line-height:1.7}
+header{position:sticky; top:0; z-index:20; background:rgba(13,16,23,.94);
+  backdrop-filter:blur(6px); border-bottom:1px solid var(--line); padding:10px 14px}
+header h1{font-size:17px; margin:0; letter-spacing:.08em}
+header h1 span{color:var(--accent)}
+.progresswrap{height:8px; background:var(--panel2); border-radius:99px; margin-top:8px; overflow:hidden}
+#progress{height:100%; width:0; background:linear-gradient(90deg,var(--accent2),var(--accent)); transition:width .4s}
+.stats{display:flex; gap:14px; font-size:13px; color:var(--muted); margin-top:6px}
+.stats b{color:var(--text)}
+nav{display:flex; gap:8px; padding:10px 14px 0; max-width:720px; margin:0 auto}
+nav button{flex:1; padding:12px 0; font-size:15px; border-radius:12px; border:1px solid var(--line);
+  background:var(--panel); color:var(--muted); cursor:pointer}
+nav button.active{background:var(--panel2); color:var(--text); border-color:var(--accent)}
+main{max-width:720px; margin:0 auto; padding:14px 14px 90px}
+.intro{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px}
+.intro p{margin:0 0 8px; font-size:14.5px}
+.day{font-size:13px; color:var(--accent); letter-spacing:.2em; margin:18px 2px 8px}
+.case{display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:13px 14px; margin-bottom:9px; color:var(--text); cursor:pointer; font-size:15px}
+.case:active{background:var(--panel2)}
+.case .no{font-size:12px; color:var(--muted); min-width:44px}
+.case .who{flex:1}
+.case .who small{display:block; color:var(--muted); font-size:12.5px}
+.badge{font-size:11.5px; padding:2px 9px; border-radius:99px; border:1px solid var(--line); color:var(--muted); white-space:nowrap}
+.badge.E{color:var(--good); border-color:var(--good)}
+.badge.M{color:var(--accent); border-color:var(--accent)}
+.badge.H{color:var(--bad); border-color:var(--bad)}
+.case.solved{opacity:.75}
+.case .check{color:var(--good); font-weight:bold}
+.back{background:none; border:none; color:var(--accent2); font-size:15px; padding:6px 0; cursor:pointer}
+.victim{background:linear-gradient(160deg,var(--panel2),var(--panel)); border:1px solid var(--line);
+  border-radius:var(--radius); padding:16px; margin-bottom:12px}
+.victim h2{margin:0 0 4px; font-size:22px}
+.victim .meta{color:var(--muted); font-size:13.5px}
+.record{background:#11151f; border:1px solid var(--line); border-left:4px solid var(--accent);
+  border-radius:var(--radius); padding:15px 16px; margin-bottom:12px}
+.record h3{margin:0 0 8px; font-size:13px; letter-spacing:.25em; color:var(--accent)}
+.record .label{font-size:12px; color:var(--accent2); letter-spacing:.15em; margin-top:12px}
+.record p{margin:3px 0 0; font-size:15.5px}
+.hints{display:flex; gap:9px; margin-bottom:12px}
+.hints button{flex:1; padding:12px 0; border-radius:12px; border:1px dashed var(--line);
+  background:none; color:var(--muted); font-size:14px; cursor:pointer}
+.hinttext{background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:11px 14px; font-size:14.5px; margin-bottom:10px}
+.answer{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:15px}
+.answer h3{margin:0 0 10px; font-size:15px}
+.pick{display:flex; justify-content:space-between; align-items:center; width:100%;
+  padding:15px 14px; margin-bottom:10px; border-radius:12px; border:1px solid var(--line);
+  background:var(--panel2); color:var(--text); font-size:16px; cursor:pointer; text-align:left}
+.pick small{color:var(--muted); font-size:12.5px; display:block}
+.pick .arrow{color:var(--muted)}
+.pick.filled{border-color:var(--accent2)}
+.judge{width:100%; padding:16px 0; border:none; border-radius:12px; font-size:17px; font-weight:bold;
+  background:var(--accent); color:#241a08; cursor:pointer}
+.judge:disabled{opacity:.4}
+.feedback{margin-top:12px; font-size:15px; text-align:center; min-height:1.6em}
+.feedback .ok{color:var(--good)} .feedback .ng{color:var(--bad)}
+.reveal{background:#14201a; border:1px solid #2c5040; border-radius:var(--radius); padding:15px 16px; margin-top:14px}
+.reveal h3{margin:0 0 6px; font-size:13px; letter-spacing:.25em; color:var(--good)}
+.nextbtn{width:100%; padding:15px 0; margin-top:14px; border-radius:12px; border:1px solid var(--accent);
+  background:none; color:var(--accent); font-size:16px; cursor:pointer}
+.person{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:13px 15px; margin-bottom:9px}
+.person h4{margin:0; font-size:16.5px}
+.person .meta{color:var(--muted); font-size:13px}
+.person .secret{font-size:14px; margin-top:7px; border-top:1px dashed var(--line); padding-top:7px}
+.person .locked{color:var(--muted); font-size:13px; margin-top:7px}
+.cluster{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:15px 16px; margin-bottom:11px}
+.cluster h4{margin:0 0 4px; font-size:16.5px; color:var(--accent)}
+.cluster .members{font-size:13.5px; color:var(--muted)}
+.cluster p{margin:8px 0 0; font-size:14.5px}
+.truth{background:linear-gradient(160deg,#221a10,var(--panel)); border:1px solid var(--accent);
+  border-radius:var(--radius); padding:18px; margin-top:16px}
+.truth h3{margin:0 0 10px; color:var(--accent); letter-spacing:.15em}
+.truth p{font-size:15px}
+.sheet{position:fixed; inset:0; z-index:50; display:none}
+.sheet.open{display:block}
+.sheet .dim{position:absolute; inset:0; background:rgba(0,0,0,.6)}
+.sheet .box{position:absolute; left:0; right:0; bottom:0; max-height:82vh; display:flex; flex-direction:column;
+  background:var(--panel); border-radius:18px 18px 0 0; border-top:1px solid var(--line); padding:14px}
+.sheet h3{margin:0 0 10px; font-size:16px}
+.sheet input{width:100%; padding:13px; font-size:16px; border-radius:10px; border:1px solid var(--line);
+  background:var(--panel2); color:var(--text); margin-bottom:10px}
+.sheet .list{overflow-y:auto}
+.sheet .opt{display:block; width:100%; text-align:left; padding:14px 12px; border:none;
+  border-bottom:1px solid var(--line); background:none; color:var(--text); font-size:16px; cursor:pointer}
+.sheet .opt small{color:var(--muted); font-size:12.5px; margin-left:8px}
+.reset{display:block; margin:26px auto 0; background:none; border:none; color:var(--muted);
+  font-size:13px; text-decoration:underline; cursor:pointer}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>最期の5分 <span>― 白夜天文台の40人 ―</span></h1>
+  <div class="progresswrap"><div id="progress"></div></div>
+  <div class="stats"><span>解明 <b id="st-solved">0</b>/40</span><span>スコア <b id="st-score">0</b></span><span>誤答 <b id="st-miss">0</b></span></div>
+</header>
+<nav>
+  <button id="tab-cases" class="active">事件</button>
+  <button id="tab-people">人物</button>
+  <button id="tab-rel">相関・真相</button>
+</nav>
+<main>
+  <section id="view-cases"></section>
+  <section id="view-people" class="hidden"></section>
+  <section id="view-rel" class="hidden"></section>
+  <section id="view-case" class="hidden"></section>
+</main>
+<div class="sheet" id="sheet">
+  <div class="dim" onclick="closeSheet()"></div>
+  <div class="box">
+    <h3 id="sheet-title"></h3>
+    <input id="sheet-search" type="search" placeholder="検索…">
+    <div class="list" id="sheet-list"></div>
+  </div>
+</div>
+<script>
+const DATA = {"chars": [{"id": 1, "name": "望月澪", "age": 58, "job": "天文台長", "item": "真鍮のドーム鍵", "item_cause": "刺創", "category": "天文台職員", "secret": "創設者の孫で、遺言開封の責任者。旧AI『アルタイル』の停止コードを一人で知る（特徴：銀髪を一本の簪で留めている）", "death_index": 37}, {"id": 2, "name": "高嶺翔", "age": 44, "job": "観測主任", "item": "望遠鏡の接眼レンズ", "item_cause": "撲殺", "category": "天文台職員", "secret": "彗星の観測データを改竄するよう命じられた過去がある（特徴：左手首に星型の火傷がある）", "death_index": 24}, {"id": 3, "name": "榎本匠", "age": 39, "job": "設備技師", "item": "高電圧ケーブル", "item_cause": "感電死", "category": "天文台職員", "secret": "ドーム電源の裏配線と、封印区画への抜け道を知る（特徴：作業着から金属と油の匂いがする）", "death_index": 9}, {"id": 4, "name": "青羽つむぎ", "age": 27, "job": "資料員", "item": "星図のコンパス", "item_cause": "刺創", "category": "天文台職員", "secret": "無名の助手・青羽星作の曾孫。実は創設者が遺産を託した真の相続人（特徴：考えるとき指先で星座をなぞる）", "death_index": 39}, {"id": 5, "name": "釜戸和子", "age": 63, "job": "料理長", "item": "鋳鉄のフライパン", "item_cause": "撲殺", "category": "天文台職員", "secret": "40人全員の食事とアレルギー、薬の飲み合わせを把握している（特徴：木綿の手ぬぐいを首に巻いている）", "death_index": 20}, {"id": 6, "name": "天野凛", "age": 36, "job": "天文学者", "item": "携帯型分光器", "item_cause": "撲殺", "category": "研究者", "secret": "彗星軌道の計算結果を、発表直前に盗まれた（特徴：青いインクで爪を汚している）", "death_index": 12}, {"id": 7, "name": "土門隼", "age": 41, "job": "惑星科学者", "item": "隕石の破片", "item_cause": "撲殺", "category": "研究者", "secret": "天文台所蔵の隕石標本を、偽物とすり替えたことがある（特徴：右耳に小さな銀のピアスをしている）", "death_index": 27}, {"id": 8, "name": "雪代舞", "age": 33, "job": "気象学者", "item": "風速計のプロペラ", "item_cause": "刺創", "category": "研究者", "secret": "雪崩の危険予測を出したのに、財団に握り潰された（特徴：雪の結晶のブローチを付けている）", "death_index": 4}, {"id": 9, "name": "久遠寺光", "age": 52, "job": "宇宙物理学者", "item": "万年筆型ドライバー", "item_cause": "刺創", "category": "研究者", "secret": "創設者の未発表理論を、自分の論文として世に出した（特徴：咳払いの前に眼鏡を二度押し上げる）", "death_index": 18}, {"id": 10, "name": "氷川透", "age": 29, "job": "データサイエンティスト", "item": "暗号化USBメモリ", "item_cause": "感電死", "category": "研究者", "secret": "旧AI『アルタイル』の封印ログを復号できる（特徴：ミントガムの香りがする）", "death_index": 32}, {"id": 11, "name": "望月星奈", "age": 24, "job": "創設者の曾孫", "item": "絹のスカーフ", "item_cause": "絞殺", "category": "創設者一族", "secret": "自分こそ相続人だと信じ込まされて育った（特徴：星型のネイルをしている）", "death_index": 7}, {"id": 12, "name": "望月弦", "age": 31, "job": "創設者の曾孫", "item": "懐中時計の鎖", "item_cause": "絞殺", "category": "創設者一族", "secret": "多額の借金があり、遺産を何としても手に入れたい（特徴：時計の蓋を何度も開け閉めする）", "death_index": 16}, {"id": 13, "name": "望月蘭", "age": 67, "job": "創設者の姪", "item": "真珠のブローチピン", "item_cause": "刺創", "category": "創設者一族", "secret": "望月家の家系図に、意図的に消された空白があることを知る（特徴：薔薇の香水を付けている）", "death_index": 29}, {"id": 14, "name": "望月蒼", "age": 19, "job": "大学生（養子の子）", "item": "登山用カラビナ", "item_cause": "撲殺", "category": "創設者一族", "secret": "血のつながりがないことに劣等感を抱えている（特徴：靴紐を左右違う色にしている）", "death_index": 2}, {"id": 15, "name": "戸塚誠", "age": 55, "job": "旧家管理人", "item": "銀の燭台", "item_cause": "撲殺", "category": "創設者一族", "secret": "創設者の日記を、望月家の書庫に隠し続けている（特徴：白手袋を常につけている）", "death_index": 22}, {"id": 16, "name": "鷲尾権三", "age": 71, "job": "財団理事長", "item": "黒檀の指揮杖", "item_cause": "撲殺", "category": "財団・スポンサー", "secret": "天文台基金の横領を長年続け、遺産まで奪おうとする首謀者（特徴：重い足音と杖の音が響く）", "death_index": 40}, {"id": 17, "name": "霧谷律子", "age": 45, "job": "財団弁護士", "item": "革の書類鞄", "item_cause": "撲殺", "category": "財団・スポンサー", "secret": "遺言書の写しを偽造する手続きに関わった（特徴：赤い口紅と低い声が印象的）", "death_index": 14}, {"id": 18, "name": "数野実", "age": 60, "job": "財団監査役", "item": "真鍮の文鎮", "item_cause": "撲殺", "category": "財団・スポンサー", "secret": "横領帳簿の写しを、誰にも言わず持ち続けている（特徴：指先で数を数える癖がある）", "death_index": 26}, {"id": 19, "name": "花宮美咲", "age": 34, "job": "財団広報担当", "item": "折りたたみ三脚", "item_cause": "撲殺", "category": "財団・スポンサー", "secret": "天文台の不祥事を、笑顔の広報で隠してきた（特徴：甘いバニラの香水を付けている）", "death_index": 5}, {"id": 20, "name": "白銀ユキ", "age": 28, "job": "理事長秘書", "item": "銀のペーパーナイフ", "item_cause": "刺創", "category": "財団・スポンサー", "secret": "理事長の命令を、密かにメモに記録し続けている（特徴：氷のように冷たい手を持つ）", "death_index": 38}, {"id": 21, "name": "朝比奈空", "age": 32, "job": "新聞記者", "item": "録音ペン", "item_cause": "刺創", "category": "報道・映像", "secret": "財団の横領を追い、記事を何度も止められてきた（特徴：考えるとき速記で指を動かす）", "death_index": 30}, {"id": 22, "name": "瞬木瞬", "age": 38, "job": "カメラマン", "item": "カメラ用ストラップ", "item_cause": "絞殺", "category": "報道・映像", "secret": "封印ドーム内部の写真を、無断で撮ってしまった（特徴：シャッター音のような舌打ちをする）", "death_index": 10}, {"id": 23, "name": "映見遥", "age": 47, "job": "ドキュメンタリー監督", "item": "伸縮式マイクブーム", "item_cause": "撲殺", "category": "報道・映像", "secret": "創設者の肉声テープの、最後の部分を所有している（特徴：ヘッドホンを首にかけている）", "death_index": 34}, {"id": 24, "name": "文月栞", "age": 29, "job": "ライター", "item": "羽根型ブックマーク", "item_cause": "刺創", "category": "報道・映像", "secret": "無名の助手・青羽星作の伝記を書いている（特徴：紙と紅茶の香りがする）", "death_index": 19}, {"id": 25, "name": "星屑ミル", "age": 22, "job": "動画配信者", "item": "自撮り棒", "item_cause": "撲殺", "category": "報道・映像", "secret": "配信で天文台の噂を広め、招待客を集めるきっかけを作った（特徴：髪に星型のヘアピンを付けている）", "death_index": 1}, {"id": 26, "name": "峰岸岳", "age": 49, "job": "山岳ガイド", "item": "氷斧", "item_cause": "刺創", "category": "山岳・医療", "secret": "雪崩の危険を警告し、観測会の中止を求めていた（特徴：雪焼けした頬と低い笑い声）", "death_index": 31}, {"id": 27, "name": "高山命", "age": 54, "job": "山岳診療所医師", "item": "聴診器のチューブ", "item_cause": "絞殺", "category": "山岳・医療", "secret": "創設者の死因とされる記録に、ずっと疑問を持っている（特徴：消毒液の匂いがする）", "death_index": 8}, {"id": 28, "name": "雪野結衣", "age": 31, "job": "看護師", "item": "注射針ケース", "item_cause": "毒殺", "category": "山岳・医療", "secret": "薬品庫の鍵を預かり、薬の出入りをすべて記録している（特徴：柔らかい手とラベンダーの香り）", "death_index": 23}, {"id": 29, "name": "吹雪健", "age": 35, "job": "山岳救助隊員", "item": "救助用ロープ", "item_cause": "絞殺", "category": "山岳・医療", "secret": "過去の遭難救助で、一人だけ救えなかった（特徴：左足を引きずって歩く）", "death_index": 15}, {"id": 30, "name": "薬師寺葵", "age": 42, "job": "薬剤師", "item": "睡眠薬の小瓶", "item_cause": "毒殺", "category": "山岳・医療", "secret": "財団に薬を横流しした過去を悔いている（特徴：苦いハーブの香りがする）", "death_index": 28}, {"id": 31, "name": "里見守", "age": 66, "job": "村長", "item": "木彫りの熊", "item_cause": "撲殺", "category": "地元の人々", "secret": "天文台誘致と村の利権に、長く関わってきた（特徴：大きな声と煙草の匂い）", "death_index": 11}, {"id": 32, "name": "湯本千代", "age": 59, "job": "温泉旅館の女将", "item": "銀のかんざし", "item_cause": "刺創", "category": "地元の人々", "secret": "創設者が最後に泊まった部屋を、誰にも貸さず守っている（特徴：椿油の香りがする）", "death_index": 35}, {"id": 33, "name": "狩野狼", "age": 51, "job": "猟師", "item": "狩猟用ナイフ", "item_cause": "刺創", "category": "地元の人々", "secret": "雪山の抜け道と、誰も知らない獣道を知る（特徴：獣の毛皮の匂いがする）", "death_index": 3}, {"id": 34, "name": "園原未来", "age": 30, "job": "小学校教師", "item": "チョークホルダー", "item_cause": "刺創", "category": "地元の人々", "secret": "村の子供たちと星空教室を開き、青羽家の話を聞いている（特徴：チョークの粉で指が白い）", "death_index": 25}, {"id": 35, "name": "榊守", "age": 73, "job": "山の神社の宮司", "item": "御幣の棒", "item_cause": "撲殺", "category": "地元の人々", "secret": "彗星が戻る夜の、山の神事と古い伝承を守る（特徴：歩くたび鈴の音が鳴る）", "death_index": 17}, {"id": 36, "name": "音羽奏", "age": 26, "job": "ピアニスト", "item": "ピアノ線", "item_cause": "絞殺", "category": "招待客", "secret": "創設者が作曲した未発表の曲を、観測会で演奏する予定だった（特徴：指を鍵盤のように動かす）", "death_index": 6}, {"id": 37, "name": "彩野虹", "age": 40, "job": "画家", "item": "パレットナイフ", "item_cause": "刺創", "category": "招待客", "secret": "封印ドームの壁画を、若い頃に描いた（特徴：絵の具で汚れた袖をしている）", "death_index": 33}, {"id": 38, "name": "詠月詩乃", "age": 48, "job": "詩人", "item": "万年筆", "item_cause": "刺創", "category": "招待客", "secret": "無名の助手が遺した詩の原稿を発見した（特徴：静かな声と古紙の香り）", "death_index": 21}, {"id": 39, "name": "刻木時生", "age": 61, "job": "時計職人", "item": "精密ドライバー", "item_cause": "刺創", "category": "招待客", "secret": "天文時計に仕掛けられた、遺言開封の機構を知る（特徴：耳元で小さな時計の音がする）", "death_index": 36}, {"id": 40, "name": "星読ルナ", "age": 37, "job": "占星術師", "item": "水晶玉", "item_cause": "撲殺", "category": "招待客", "secret": "彗星の夜に『死の記録が40回訪れる』と予言した（特徴：紫のヴェールと白檀の香り）", "death_index": 13}], "cases": [{"case_no": 1, "victim_id": 25, "victim": "星屑ミル", "killer_id": 22, "killer": "瞬木瞬", "weapon_owner_id": 22, "weapon": "カメラ用ストラップ", "cause": "絞殺", "location": "天文台の玄関ホール", "time": "1日目 18:00", "difficulty": "E", "delayed": null, "heart": "『瞬木瞬、やっぱりあなただったのね』星屑ミルの心の声は震えていた。配信で天文台の噂を広め、招待客を集めるきっかけを作った。そのことを知る相手が、目の前に立っていた。", "vision": "天文台の玄関ホールで、瞬木瞬（カメラマン）がカメラ用ストラップを手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "首を締め付ける圧力で、声も息も出なくなっていった。最後に残ったのは、天文台の玄関ホールの冷たい空気と、雪を踏む音だった。", "reveal": "瞬木瞬は「星図を追う報道陣」の仲間であり、真実を世に出すため、あるいは自分の証拠を守るために星屑ミルを手にかけた。凶器は犯人自身の初期アイテム「カメラ用ストラップ」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「絞殺」の手がかりが記録の感覚に残っている。", "hint2": "記録に犯人の名前がはっきり残っている。瞬木瞬（カメラマン）を疑ってみよう。"}, {"case_no": 2, "victim_id": 14, "victim": "望月蒼", "killer_id": 11, "killer": "望月星奈", "weapon_owner_id": 11, "weapon": "絹のスカーフ", "cause": "絞殺", "location": "望遠鏡ドーム", "time": "1日目 21:00", "difficulty": "E", "delayed": null, "heart": "『望月星奈、やっぱりあなただったのね』望月蒼の心の声は震えていた。血のつながりがないことに劣等感を抱えている。そのことを知る相手が、目の前に立っていた。", "vision": "望遠鏡ドームで、望月星奈（創設者の曾孫）が絹のスカーフを手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "首を締め付ける圧力で、声も息も出なくなっていった。最後に残ったのは、望遠鏡ドームの冷たい空気と、雪を踏む音だった。", "reveal": "望月星奈は「創設者の血筋」の仲間であり、遺産と家名、そして家系図の空白をめぐる争いのために望月蒼を手にかけた。凶器は犯人自身の初期アイテム「絹のスカーフ」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「絞殺」の手がかりが記録の感覚に残っている。", "hint2": "記録に犯人の名前がはっきり残っている。望月星奈（創設者の曾孫）を疑ってみよう。"}, {"case_no": 3, "victim_id": 33, "victim": "狩野狼", "killer_id": 11, "killer": "望月星奈", "weapon_owner_id": 11, "weapon": "絹のスカーフ", "cause": "絞殺", "location": "雪に埋もれた連絡通路", "time": "2日目 00:00", "difficulty": "M", "delayed": null, "heart": "『あの創設者の曾孫が、ここまでするとは』狩野狼は思った。雪山の抜け道と、誰も知らない獣道を知る。その秘密を、相手は知っていた。", "vision": "雪に埋もれた連絡通路の薄暗がりで、創設者の曾孫の影が絹のスカーフを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "首を締め付ける圧力で、声も息も出なくなっていった。最後に残ったのは、雪に埋もれた連絡通路の冷たい空気と、雪を踏む音だった。", "reveal": "望月星奈は創設者一族の人物であり、遺産と家名、そして家系図の空白をめぐる争いのために狩野狼を手にかけた。凶器は犯人自身の初期アイテム「絹のスカーフ」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「絞殺」の手がかりが記録の感覚に残っている。", "hint2": "犯人は創設者一族の創設者の曾孫。特徴は「星型のネイルをしている」。"}, {"case_no": 4, "victim_id": 8, "victim": "雪代舞", "killer_id": 9, "killer": "久遠寺光", "weapon_owner_id": 8, "weapon": "風速計のプロペラ", "cause": "刺創", "location": "気象観測室", "time": "2日目 03:00", "difficulty": "E", "delayed": null, "heart": "『久遠寺光、やっぱりあなただったのね』雪代舞の心の声は震えていた。雪崩の危険予測を出したのに、財団に握り潰された。そのことを知る相手が、目の前に立っていた。", "vision": "気象観測室で、久遠寺光（宇宙物理学者）が風速計のプロペラを手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、気象観測室の冷たい空気と、雪を踏む音だった。", "reveal": "久遠寺光は「彗星観測チーム」の仲間であり、研究の手柄と、彗星データの真実をめぐる恨みのために雪代舞を手にかけた。凶器は被害者自身の初期アイテム「風速計のプロペラ」で、犯人に奪われて使われた。", "hint1": "凶器は被害者雪代舞自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "記録に犯人の名前がはっきり残っている。久遠寺光（宇宙物理学者）を疑ってみよう。"}, {"case_no": 5, "victim_id": 19, "victim": "花宮美咲", "killer_id": 18, "killer": "数野実", "weapon_owner_id": 27, "weapon": "聴診器のチューブ", "cause": "絞殺", "location": "広報室", "time": "2日目 06:00", "difficulty": "M", "delayed": null, "heart": "『あの財団監査役が、ここまでするとは』花宮美咲は思った。天文台の不祥事を、笑顔の広報で隠してきた。その秘密を、相手は知っていた。", "vision": "広報室の薄暗がりで、財団監査役の影が聴診器のチューブを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "首を締め付ける圧力で、声も息も出なくなっていった。最後に残ったのは、広報室の冷たい空気と、雪を踏む音だった。", "reveal": "数野実は「財団の金庫番」の仲間であり、横領と遺言偽造の証拠を消すために花宮美咲を手にかけた。凶器は高山命の初期アイテム「聴診器のチューブ」で、犯人が盗んで使ったため、持ち主と犯人は別人である。", "hint1": "凶器の持ち主は高山命だが、犯人は別人。盗まれたアイテムが使われている。", "hint2": "犯人は財団・スポンサーの財団監査役。特徴は「指先で数を数える癖がある」。"}, {"case_no": 6, "victim_id": 36, "victim": "音羽奏", "killer_id": 31, "killer": "里見守", "weapon_owner_id": 31, "weapon": "木彫りの熊", "cause": "撲殺", "location": "音楽室", "time": "2日目 09:00", "difficulty": "E", "delayed": null, "heart": "『里見守、やっぱりあなただったのね』音羽奏の心の声は震えていた。創設者が作曲した未発表の曲を、観測会で演奏する予定だった。そのことを知る相手が、目の前に立っていた。", "vision": "音楽室で、里見守（村長）が木彫りの熊を手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、音楽室の冷たい空気と、雪を踏む音だった。", "reveal": "里見守は地元の人々の人物であり、村と天文台の100年の約束を守るために音羽奏を手にかけた。凶器は犯人自身の初期アイテム「木彫りの熊」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「撲殺」の手がかりが記録の感覚に残っている。", "hint2": "記録に犯人の名前がはっきり残っている。里見守（村長）を疑ってみよう。"}, {"case_no": 7, "victim_id": 11, "victim": "望月星奈", "killer_id": 13, "killer": "望月蘭", "weapon_owner_id": 13, "weapon": "真珠のブローチピン", "cause": "刺創", "location": "望月家の客間", "time": "2日目 12:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』望月星奈の心の声は途切れがちだった。自分こそ相続人だと信じ込まされて育った。その秘密を守りたかったのに。", "vision": "望月家の客間で、薔薇の香水を付けている人物の影が見えた。手には真珠のブローチピンらしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、望月家の客間の冷たい空気と、雪を踏む音だった。", "reveal": "望月蘭は「創設者の血筋」の仲間であり、遺産と家名、そして家系図の空白をめぐる争いのために望月星奈を手にかけた。凶器は犯人自身の初期アイテム「真珠のブローチピン」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人の特徴は「薔薇の香水を付けている」。事件29の記録や人物の秘密と突き合わせると、創設者一族の創設者の姪に絞れる。"}, {"case_no": 8, "victim_id": 27, "victim": "高山命", "killer_id": 30, "killer": "薬師寺葵", "weapon_owner_id": 30, "weapon": "睡眠薬の小瓶", "cause": "毒殺", "location": "診療室", "time": "2日目 15:00", "difficulty": "M", "delayed": null, "heart": "『あの薬剤師が、ここまでするとは』高山命は思った。創設者の死因とされる記録に、ずっと疑問を持っている。その秘密を、相手は知っていた。", "vision": "診療室の薄暗がりで、薬剤師の影が睡眠薬の小瓶を握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "舌の奥に苦い味が広がり、手足の感覚が遠くなっていった。最後に残ったのは、診療室の冷たい空気と、雪を踏む音だった。", "reveal": "薬師寺葵は「雪山の命綱」の仲間であり、雪山での命の責任と、過去の後悔に決着をつけるために高山命を手にかけた。凶器は犯人自身の初期アイテム「睡眠薬の小瓶」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「毒殺」の手がかりが記録の感覚に残っている。", "hint2": "犯人は山岳・医療の薬剤師。特徴は「苦いハーブの香りがする」。"}, {"case_no": 9, "victim_id": 3, "victim": "榎本匠", "killer_id": 9, "killer": "久遠寺光", "weapon_owner_id": 3, "weapon": "高電圧ケーブル", "cause": "感電死", "location": "電源室", "time": "2日目 18:00", "difficulty": "E", "delayed": null, "heart": "『久遠寺光、やっぱりあなただったのね』榎本匠の心の声は震えていた。ドーム電源の裏配線と、封印区画への抜け道を知る。そのことを知る相手が、目の前に立っていた。", "vision": "電源室で、久遠寺光（宇宙物理学者）が高電圧ケーブルを手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "青白い火花と、体を貫く痺れが同時に来た。最後に残ったのは、電源室の冷たい空気と、雪を踏む音だった。", "reveal": "久遠寺光は研究者の人物であり、研究の手柄と、彗星データの真実をめぐる恨みのために榎本匠を手にかけた。凶器は被害者自身の初期アイテム「高電圧ケーブル」で、犯人に奪われて使われた。", "hint1": "凶器は被害者榎本匠自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "記録に犯人の名前がはっきり残っている。久遠寺光（宇宙物理学者）を疑ってみよう。"}, {"case_no": 10, "victim_id": 22, "victim": "瞬木瞬", "killer_id": 24, "killer": "文月栞", "weapon_owner_id": 40, "weapon": "水晶玉", "cause": "撲殺", "location": "暗室", "time": "2日目 21:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』瞬木瞬の心の声は途切れがちだった。封印ドーム内部の写真を、無断で撮ってしまった。その秘密を守りたかったのに。", "vision": "暗室で、紙と紅茶の香りがする人物の影が見えた。手には水晶玉らしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、暗室の冷たい空気と、雪を踏む音だった。", "reveal": "文月栞は「星図を追う報道陣」の仲間であり、真実を世に出すため、あるいは自分の証拠を守るために瞬木瞬を手にかけた。凶器は星読ルナの初期アイテム「水晶玉」で、犯人が盗んで使ったため、持ち主と犯人は別人である。", "hint1": "凶器の持ち主は星読ルナだが、犯人は別人。盗まれたアイテムが使われている。", "hint2": "犯人の特徴は「紙と紅茶の香りがする」。事件19の記録や人物の秘密と突き合わせると、報道・映像のライターに絞れる。"}, {"case_no": 11, "victim_id": 31, "victim": "里見守", "killer_id": 35, "killer": "榊守", "weapon_owner_id": 35, "weapon": "御幣の棒", "cause": "撲殺", "location": "村長室として使われた応接室", "time": "3日目 00:00", "difficulty": "M", "delayed": null, "heart": "『あの山の神社の宮司が、ここまでするとは』里見守は思った。天文台誘致と村の利権に、長く関わってきた。その秘密を、相手は知っていた。", "vision": "村長室として使われた応接室の薄暗がりで、山の神社の宮司の影が御幣の棒を握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、村長室として使われた応接室の冷たい空気と、雪を踏む音だった。", "reveal": "榊守は「麓の村と天文台」の仲間であり、村と天文台の100年の約束を守るために里見守を手にかけた。凶器は犯人自身の初期アイテム「御幣の棒」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「撲殺」の手がかりが記録の感覚に残っている。", "hint2": "犯人は地元の人々の山の神社の宮司。特徴は「歩くたび鈴の音が鳴る」。"}, {"case_no": 12, "victim_id": 6, "victim": "天野凛", "killer_id": 15, "killer": "戸塚誠", "weapon_owner_id": 15, "weapon": "銀の燭台", "cause": "撲殺", "location": "観測室", "time": "3日目 03:00", "difficulty": "E", "delayed": null, "heart": "『戸塚誠、やっぱりあなただったのね』天野凛の心の声は震えていた。彗星軌道の計算結果を、発表直前に盗まれた。そのことを知る相手が、目の前に立っていた。", "vision": "観測室で、戸塚誠（旧家管理人）が銀の燭台を手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、観測室の冷たい空気と、雪を踏む音だった。", "reveal": "戸塚誠は創設者一族の人物であり、遺産と家名、そして家系図の空白をめぐる争いのために天野凛を手にかけた。凶器は犯人自身の初期アイテム「銀の燭台」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「撲殺」の手がかりが記録の感覚に残っている。", "hint2": "記録に犯人の名前がはっきり残っている。戸塚誠（旧家管理人）を疑ってみよう。"}, {"case_no": 13, "victim_id": 40, "victim": "星読ルナ", "killer_id": 37, "killer": "彩野虹", "weapon_owner_id": 37, "weapon": "パレットナイフ", "cause": "刺創", "location": "占星術の展示室", "time": "3日目 06:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』星読ルナの心の声は途切れがちだった。彗星の夜に『死の記録が40回訪れる』と予言した。その秘密を守りたかったのに。", "vision": "占星術の展示室で、絵の具で汚れた袖をしている人物の影が見えた。手にはパレットナイフらしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、占星術の展示室の冷たい空気と、雪を踏む音だった。", "reveal": "彩野虹は「芸術家たちの招待席」の仲間であり、創設者が遺した芸術と仕掛けの意味を、自分のものにするために星読ルナを手にかけた。凶器は犯人自身の初期アイテム「パレットナイフ」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人の特徴は「絵の具で汚れた袖をしている」。事件33の記録や人物の秘密と突き合わせると、招待客の画家に絞れる。"}, {"case_no": 14, "victim_id": 17, "victim": "霧谷律子", "killer_id": 20, "killer": "白銀ユキ", "weapon_owner_id": 17, "weapon": "革の書類鞄", "cause": "撲殺", "location": "財団の執務室", "time": "3日目 09:00", "difficulty": "M", "delayed": null, "heart": "『あの理事長秘書が、ここまでするとは』霧谷律子は思った。遺言書の写しを偽造する手続きに関わった。その秘密を、相手は知っていた。", "vision": "財団の執務室の薄暗がりで、理事長秘書の影が革の書類鞄を握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、財団の執務室の冷たい空気と、雪を踏む音だった。", "reveal": "白銀ユキは「財団の金庫番」の仲間であり、横領と遺言偽造の証拠を消すために霧谷律子を手にかけた。凶器は被害者自身の初期アイテム「革の書類鞄」で、犯人に奪われて使われた。", "hint1": "凶器は被害者霧谷律子自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "犯人は財団・スポンサーの理事長秘書。特徴は「氷のように冷たい手を持つ」。"}, {"case_no": 15, "victim_id": 29, "victim": "吹雪健", "killer_id": 28, "killer": "雪野結衣", "weapon_owner_id": 9, "weapon": "万年筆型ドライバー", "cause": "刺創", "location": "救助装備庫", "time": "3日目 12:00", "difficulty": "E", "delayed": null, "heart": "『雪野結衣、やっぱりあなただったのね』吹雪健の心の声は震えていた。過去の遭難救助で、一人だけ救えなかった。そのことを知る相手が、目の前に立っていた。", "vision": "救助装備庫で、雪野結衣（看護師）が万年筆型ドライバーを手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、救助装備庫の冷たい空気と、雪を踏む音だった。", "reveal": "雪野結衣は「雪山の命綱」の仲間であり、雪山での命の責任と、過去の後悔に決着をつけるために吹雪健を手にかけた。凶器は久遠寺光の初期アイテム「万年筆型ドライバー」で、犯人が盗んで使ったため、持ち主と犯人は別人である。", "hint1": "凶器の持ち主は久遠寺光だが、犯人は別人。盗まれたアイテムが使われている。", "hint2": "記録に犯人の名前がはっきり残っている。雪野結衣（看護師）を疑ってみよう。"}, {"case_no": 16, "victim_id": 12, "victim": "望月弦", "killer_id": 13, "killer": "望月蘭", "weapon_owner_id": 13, "weapon": "真珠のブローチピン", "cause": "刺創", "location": "天文時計の塔", "time": "3日目 15:00", "difficulty": "M", "delayed": null, "heart": "『あの創設者の姪が、ここまでするとは』望月弦は思った。多額の借金があり、遺産を何としても手に入れたい。その秘密を、相手は知っていた。", "vision": "天文時計の塔の薄暗がりで、創設者の姪の影が真珠のブローチピンを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、天文時計の塔の冷たい空気と、雪を踏む音だった。", "reveal": "望月蘭は「創設者の血筋」の仲間であり、遺産と家名、そして家系図の空白をめぐる争いのために望月弦を手にかけた。凶器は犯人自身の初期アイテム「真珠のブローチピン」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人は創設者一族の創設者の姪。特徴は「薔薇の香水を付けている」。"}, {"case_no": 17, "victim_id": 35, "victim": "榊守", "killer_id": 32, "killer": "湯本千代", "weapon_owner_id": 32, "weapon": "銀のかんざし", "cause": "刺創", "location": "神事の控室", "time": "3日目 18:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』榊守の心の声は途切れがちだった。彗星が戻る夜の、山の神事と古い伝承を守る。その秘密を守りたかったのに。", "vision": "神事の控室で、椿油の香りがする人物の影が見えた。手には銀のかんざしらしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、神事の控室の冷たい空気と、雪を踏む音だった。", "reveal": "湯本千代は「麓の村と天文台」の仲間であり、村と天文台の100年の約束を守るために榊守を手にかけた。凶器は犯人自身の初期アイテム「銀のかんざし」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人の特徴は「椿油の香りがする」。事件35の記録や人物の秘密と突き合わせると、地元の人々の温泉旅館の女将に絞れる。"}, {"case_no": 18, "victim_id": 9, "victim": "久遠寺光", "killer_id": 6, "killer": "天野凛", "weapon_owner_id": 9, "weapon": "万年筆型ドライバー", "cause": "毒殺", "location": "研究者控室", "time": "3日目 21:00", "difficulty": "M", "delayed": "天野凛は久遠寺光より先に死ぬが、生前に久遠寺の万年筆型ドライバーのグリップへ遅効性の毒を塗っていた。久遠寺がそれを握り続けるうちに毒が回り、研究者控室で倒れた。", "heart": "『あの天文学者が、ここまでするとは』久遠寺光は思った。創設者の未発表理論を、自分の論文として世に出した。その秘密を、相手は知っていた。", "vision": "研究者控室の薄暗がりで、天文学者の影が万年筆型ドライバーを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "舌の奥に苦い味が広がり、手足の感覚が遠くなっていった。最後に残ったのは、研究者控室の冷たい空気と、雪を踏む音だった。", "reveal": "天野凛は「彗星観測チーム」の仲間であり、研究の手柄と、彗星データの真実をめぐる恨みのために久遠寺光を手にかけた。凶器は被害者自身の初期アイテム「万年筆型ドライバー」で、犯人に奪われて使われた。なお、この事件は遅効の罠である。天野凛は久遠寺光より先に死ぬが、生前に久遠寺の万年筆型ドライバーのグリップへ遅効性の毒を塗っていた。久遠寺がそれを握り続けるうちに毒が回り、研究者控室で倒れた。", "hint1": "凶器は被害者久遠寺光自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "犯人は被害者より先に亡くなっている。遅効の罠として、青いインクで爪を汚している人物の仕掛けを考えてみよう。"}, {"case_no": 19, "victim_id": 24, "victim": "文月栞", "killer_id": 38, "killer": "詠月詩乃", "weapon_owner_id": 24, "weapon": "羽根型ブックマーク", "cause": "刺創", "location": "資料室", "time": "4日目 00:00", "difficulty": "E", "delayed": null, "heart": "『詠月詩乃、やっぱりあなただったのね』文月栞の心の声は震えていた。無名の助手・青羽星作の伝記を書いている。そのことを知る相手が、目の前に立っていた。", "vision": "資料室で、詠月詩乃（詩人）が羽根型ブックマークを手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、資料室の冷たい空気と、雪を踏む音だった。", "reveal": "詠月詩乃は「無名の助手の影」の仲間であり、創設者が遺した芸術と仕掛けの意味を、自分のものにするために文月栞を手にかけた。凶器は被害者自身の初期アイテム「羽根型ブックマーク」で、犯人に奪われて使われた。", "hint1": "凶器は被害者文月栞自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "記録に犯人の名前がはっきり残っている。詠月詩乃（詩人）を疑ってみよう。"}, {"case_no": 20, "victim_id": 5, "victim": "釜戸和子", "killer_id": 26, "killer": "峰岸岳", "weapon_owner_id": 28, "weapon": "注射針ケース", "cause": "毒殺", "location": "大食堂", "time": "4日目 03:00", "difficulty": "M", "delayed": null, "heart": "『あの山岳ガイドが、ここまでするとは』釜戸和子は思った。40人全員の食事とアレルギー、薬の飲み合わせを把握している。その秘密を、相手は知っていた。", "vision": "大食堂の薄暗がりで、山岳ガイドの影が注射針ケースを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "舌の奥に苦い味が広がり、手足の感覚が遠くなっていった。最後に残ったのは、大食堂の冷たい空気と、雪を踏む音だった。", "reveal": "峰岸岳は山岳・医療の人物であり、雪山での命の責任と、過去の後悔に決着をつけるために釜戸和子を手にかけた。凶器は雪野結衣の初期アイテム「注射針ケース」で、犯人が盗んで使ったため、持ち主と犯人は別人である。", "hint1": "凶器の持ち主は雪野結衣だが、犯人は別人。盗まれたアイテムが使われている。", "hint2": "犯人は山岳・医療の山岳ガイド。特徴は「雪焼けした頬と低い笑い声」。"}, {"case_no": 21, "victim_id": 38, "victim": "詠月詩乃", "killer_id": 7, "killer": "土門隼", "weapon_owner_id": 7, "weapon": "隕石の破片", "cause": "撲殺", "location": "詩人の客室", "time": "4日目 06:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』詠月詩乃の心の声は途切れがちだった。無名の助手が遺した詩の原稿を発見した。その秘密を守りたかったのに。", "vision": "詩人の客室で、右耳に小さな銀のピアスをしている人物の影が見えた。手には隕石の破片らしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、詩人の客室の冷たい空気と、雪を踏む音だった。", "reveal": "土門隼は研究者の人物であり、研究の手柄と、彗星データの真実をめぐる恨みのために詠月詩乃を手にかけた。凶器は犯人自身の初期アイテム「隕石の破片」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「撲殺」の手がかりが記録の感覚に残っている。", "hint2": "犯人の特徴は「右耳に小さな銀のピアスをしている」。事件27の記録や人物の秘密と突き合わせると、研究者の惑星科学者に絞れる。"}, {"case_no": 22, "victim_id": 15, "victim": "戸塚誠", "killer_id": 13, "killer": "望月蘭", "weapon_owner_id": 13, "weapon": "真珠のブローチピン", "cause": "刺創", "location": "書庫", "time": "4日目 09:00", "difficulty": "M", "delayed": null, "heart": "『あの創設者の姪が、ここまでするとは』戸塚誠は思った。創設者の日記を、望月家の書庫に隠し続けている。その秘密を、相手は知っていた。", "vision": "書庫の薄暗がりで、創設者の姪の影が真珠のブローチピンを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、書庫の冷たい空気と、雪を踏む音だった。", "reveal": "望月蘭は「創設者の血筋」の仲間であり、遺産と家名、そして家系図の空白をめぐる争いのために戸塚誠を手にかけた。凶器は犯人自身の初期アイテム「真珠のブローチピン」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人は創設者一族の創設者の姪。特徴は「薔薇の香水を付けている」。"}, {"case_no": 23, "victim_id": 28, "victim": "雪野結衣", "killer_id": 26, "killer": "峰岸岳", "weapon_owner_id": 26, "weapon": "氷斧", "cause": "刺創", "location": "薬品庫", "time": "4日目 12:00", "difficulty": "E", "delayed": null, "heart": "『峰岸岳、やっぱりあなただったのね』雪野結衣の心の声は震えていた。薬品庫の鍵を預かり、薬の出入りをすべて記録している。そのことを知る相手が、目の前に立っていた。", "vision": "薬品庫で、峰岸岳（山岳ガイド）が氷斧を手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、薬品庫の冷たい空気と、雪を踏む音だった。", "reveal": "峰岸岳は「雪山の命綱」の仲間であり、雪山での命の責任と、過去の後悔に決着をつけるために雪野結衣を手にかけた。凶器は犯人自身の初期アイテム「氷斧」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "記録に犯人の名前がはっきり残っている。峰岸岳（山岳ガイド）を疑ってみよう。"}, {"case_no": 24, "victim_id": 2, "victim": "高嶺翔", "killer_id": 1, "killer": "望月澪", "weapon_owner_id": 2, "weapon": "望遠鏡の接眼レンズ", "cause": "撲殺", "location": "望遠鏡の架台下", "time": "4日目 15:00", "difficulty": "M", "delayed": null, "heart": "『あの天文台長が、ここまでするとは』高嶺翔は思った。彗星の観測データを改竄するよう命じられた過去がある。その秘密を、相手は知っていた。", "vision": "望遠鏡の架台下の薄暗がりで、天文台長の影が望遠鏡の接眼レンズを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、望遠鏡の架台下の冷たい空気と、雪を踏む音だった。", "reveal": "望月澪は「観測室の夜勤組」の仲間であり、天文台と遺言開封の秘密を守るため、あるいは自分の立場を守るために高嶺翔を手にかけた。凶器は被害者自身の初期アイテム「望遠鏡の接眼レンズ」で、犯人に奪われて使われた。", "hint1": "凶器は被害者高嶺翔自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "犯人は天文台職員の天文台長。特徴は「銀髪を一本の簪で留めている」。"}, {"case_no": 25, "victim_id": 34, "victim": "園原未来", "killer_id": 32, "killer": "湯本千代", "weapon_owner_id": 30, "weapon": "睡眠薬の小瓶", "cause": "毒殺", "location": "星空教室", "time": "4日目 18:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』園原未来の心の声は途切れがちだった。村の子供たちと星空教室を開き、青羽家の話を聞いている。その秘密を守りたかったのに。", "vision": "星空教室で、椿油の香りがする人物の影が見えた。手には睡眠薬の小瓶らしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "舌の奥に苦い味が広がり、手足の感覚が遠くなっていった。最後に残ったのは、星空教室の冷たい空気と、雪を踏む音だった。", "reveal": "湯本千代は「麓の村と天文台」の仲間であり、村と天文台の100年の約束を守るために園原未来を手にかけた。凶器は薬師寺葵の初期アイテム「睡眠薬の小瓶」で、犯人が盗んで使ったため、持ち主と犯人は別人である。", "hint1": "凶器の持ち主は薬師寺葵だが、犯人は別人。盗まれたアイテムが使われている。", "hint2": "犯人の特徴は「椿油の香りがする」。事件35の記録や人物の秘密と突き合わせると、地元の人々の温泉旅館の女将に絞れる。"}, {"case_no": 26, "victim_id": 18, "victim": "数野実", "killer_id": 20, "killer": "白銀ユキ", "weapon_owner_id": 20, "weapon": "銀のペーパーナイフ", "cause": "刺創", "location": "監査室", "time": "4日目 21:00", "difficulty": "M", "delayed": null, "heart": "『あの理事長秘書が、ここまでするとは』数野実は思った。横領帳簿の写しを、誰にも言わず持ち続けている。その秘密を、相手は知っていた。", "vision": "監査室の薄暗がりで、理事長秘書の影が銀のペーパーナイフを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、監査室の冷たい空気と、雪を踏む音だった。", "reveal": "白銀ユキは「財団の金庫番」の仲間であり、横領と遺言偽造の証拠を消すために数野実を手にかけた。凶器は犯人自身の初期アイテム「銀のペーパーナイフ」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人は財団・スポンサーの理事長秘書。特徴は「氷のように冷たい手を持つ」。"}, {"case_no": 27, "victim_id": 7, "victim": "土門隼", "killer_id": 4, "killer": "青羽つむぎ", "weapon_owner_id": 4, "weapon": "星図のコンパス", "cause": "刺創", "location": "標本室", "time": "5日目 00:00", "difficulty": "M", "delayed": null, "heart": "『あの資料員が、ここまでするとは』土門隼は思った。天文台所蔵の隕石標本を、偽物とすり替えたことがある。その秘密を、相手は知っていた。", "vision": "標本室の薄暗がりで、資料員の影が星図のコンパスを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、標本室の冷たい空気と、雪を踏む音だった。", "reveal": "青羽つむぎは天文台職員の人物であり、天文台と遺言開封の秘密を守るため、あるいは自分の立場を守るために土門隼を手にかけた。凶器は犯人自身の初期アイテム「星図のコンパス」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人は天文台職員の資料員。特徴は「考えるとき指先で星座をなぞる」。"}, {"case_no": 28, "victim_id": 30, "victim": "薬師寺葵", "killer_id": 26, "killer": "峰岸岳", "weapon_owner_id": 26, "weapon": "氷斧", "cause": "刺創", "location": "薬剤室", "time": "5日目 03:00", "difficulty": "E", "delayed": null, "heart": "『峰岸岳、やっぱりあなただったのね』薬師寺葵の心の声は震えていた。財団に薬を横流しした過去を悔いている。そのことを知る相手が、目の前に立っていた。", "vision": "薬剤室で、峰岸岳（山岳ガイド）が氷斧を手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、薬剤室の冷たい空気と、雪を踏む音だった。", "reveal": "峰岸岳は「雪山の命綱」の仲間であり、雪山での命の責任と、過去の後悔に決着をつけるために薬師寺葵を手にかけた。凶器は犯人自身の初期アイテム「氷斧」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "記録に犯人の名前がはっきり残っている。峰岸岳（山岳ガイド）を疑ってみよう。"}, {"case_no": 29, "victim_id": 13, "victim": "望月蘭", "killer_id": 20, "killer": "白銀ユキ", "weapon_owner_id": 13, "weapon": "真珠のブローチピン", "cause": "刺創", "location": "望月家の書斎", "time": "5日目 06:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』望月蘭の心の声は途切れがちだった。望月家の家系図に、意図的に消された空白があることを知る。その秘密を守りたかったのに。", "vision": "望月家の書斎で、氷のように冷たい手を持つ人物の影が見えた。手には真珠のブローチピンらしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、望月家の書斎の冷たい空気と、雪を踏む音だった。", "reveal": "白銀ユキは財団・スポンサーの人物であり、横領と遺言偽造の証拠を消すために望月蘭を手にかけた。凶器は被害者自身の初期アイテム「真珠のブローチピン」で、犯人に奪われて使われた。", "hint1": "凶器は被害者望月蘭自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "犯人の特徴は「氷のように冷たい手を持つ」。事件38の記録や人物の秘密と突き合わせると、財団・スポンサーの理事長秘書に絞れる。"}, {"case_no": 30, "victim_id": 21, "victim": "朝比奈空", "killer_id": 16, "killer": "鷲尾権三", "weapon_owner_id": 37, "weapon": "パレットナイフ", "cause": "刺創", "location": "記者控室", "time": "5日目 09:00", "difficulty": "M", "delayed": null, "heart": "『あの財団理事長が、ここまでするとは』朝比奈空は思った。財団の横領を追い、記事を何度も止められてきた。その秘密を、相手は知っていた。", "vision": "記者控室の薄暗がりで、財団理事長の影がパレットナイフを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、記者控室の冷たい空気と、雪を踏む音だった。", "reveal": "鷲尾権三は財団・スポンサーの人物であり、横領と遺言偽造の証拠を消すために朝比奈空を手にかけた。凶器は彩野虹の初期アイテム「パレットナイフ」で、犯人が盗んで使ったため、持ち主と犯人は別人である。", "hint1": "凶器の持ち主は彩野虹だが、犯人は別人。盗まれたアイテムが使われている。", "hint2": "犯人は財団・スポンサーの財団理事長。特徴は「重い足音と杖の音が響く」。"}, {"case_no": 31, "victim_id": 26, "victim": "峰岸岳", "killer_id": 1, "killer": "望月澪", "weapon_owner_id": 1, "weapon": "真鍮のドーム鍵", "cause": "刺創", "location": "雪洞の入口", "time": "5日目 12:00", "difficulty": "M", "delayed": null, "heart": "『あの天文台長が、ここまでするとは』峰岸岳は思った。雪崩の危険を警告し、観測会の中止を求めていた。その秘密を、相手は知っていた。", "vision": "雪洞の入口の薄暗がりで、天文台長の影が真鍮のドーム鍵を握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、雪洞の入口の冷たい空気と、雪を踏む音だった。", "reveal": "望月澪は天文台職員の人物であり、天文台と遺言開封の秘密を守るため、あるいは自分の立場を守るために峰岸岳を手にかけた。凶器は犯人自身の初期アイテム「真鍮のドーム鍵」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人は天文台職員の天文台長。特徴は「銀髪を一本の簪で留めている」。"}, {"case_no": 32, "victim_id": 10, "victim": "氷川透", "killer_id": 1, "killer": "望月澪", "weapon_owner_id": 1, "weapon": "真鍮のドーム鍵", "cause": "刺創", "location": "サーバー室", "time": "5日目 15:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』氷川透の心の声は途切れがちだった。旧AI『アルタイル』の封印ログを復号できる。その秘密を守りたかったのに。", "vision": "サーバー室で、銀髪を一本の簪で留めている人物の影が見えた。手には真鍮のドーム鍵らしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、サーバー室の冷たい空気と、雪を踏む音だった。", "reveal": "望月澪は「観測室の夜勤組」の仲間であり、天文台と遺言開封の秘密を守るため、あるいは自分の立場を守るために氷川透を手にかけた。凶器は犯人自身の初期アイテム「真鍮のドーム鍵」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人の特徴は「銀髪を一本の簪で留めている」。事件37の記録や人物の秘密と突き合わせると、天文台職員の天文台長に絞れる。"}, {"case_no": 33, "victim_id": 37, "victim": "彩野虹", "killer_id": 1, "killer": "望月澪", "weapon_owner_id": 1, "weapon": "真鍮のドーム鍵", "cause": "刺創", "location": "壁画のある回廊", "time": "5日目 18:00", "difficulty": "E", "delayed": null, "heart": "『望月澪、やっぱりあなただったのね』彩野虹の心の声は震えていた。封印ドームの壁画を、若い頃に描いた。そのことを知る相手が、目の前に立っていた。", "vision": "壁画のある回廊で、望月澪（天文台長）が真鍮のドーム鍵を手に近づいてくるのが見えた。逃げる場所は、雪と暗闇しかなかった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、壁画のある回廊の冷たい空気と、雪を踏む音だった。", "reveal": "望月澪は天文台職員の人物であり、天文台と遺言開封の秘密を守るため、あるいは自分の立場を守るために彩野虹を手にかけた。凶器は犯人自身の初期アイテム「真鍮のドーム鍵」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "記録に犯人の名前がはっきり残っている。望月澪（天文台長）を疑ってみよう。"}, {"case_no": 34, "victim_id": 23, "victim": "映見遥", "killer_id": 16, "killer": "鷲尾権三", "weapon_owner_id": 23, "weapon": "伸縮式マイクブーム", "cause": "撲殺", "location": "映写室", "time": "5日目 21:00", "difficulty": "M", "delayed": null, "heart": "『あの財団理事長が、ここまでするとは』映見遥は思った。創設者の肉声テープの、最後の部分を所有している。その秘密を、相手は知っていた。", "vision": "映写室の薄暗がりで、財団理事長の影が伸縮式マイクブームを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、映写室の冷たい空気と、雪を踏む音だった。", "reveal": "鷲尾権三は財団・スポンサーの人物であり、横領と遺言偽造の証拠を消すために映見遥を手にかけた。凶器は被害者自身の初期アイテム「伸縮式マイクブーム」で、犯人に奪われて使われた。", "hint1": "凶器は被害者映見遥自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "犯人は財団・スポンサーの財団理事長。特徴は「重い足音と杖の音が響く」。"}, {"case_no": 35, "victim_id": 32, "victim": "湯本千代", "killer_id": 16, "killer": "鷲尾権三", "weapon_owner_id": 20, "weapon": "銀のペーパーナイフ", "cause": "刺創", "location": "温泉旅館の出張湯場", "time": "6日目 00:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』湯本千代の心の声は途切れがちだった。創設者が最後に泊まった部屋を、誰にも貸さず守っている。その秘密を守りたかったのに。", "vision": "温泉旅館の出張湯場で、重い足音と杖の音が響く人物の影が見えた。手には銀のペーパーナイフらしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、温泉旅館の出張湯場の冷たい空気と、雪を踏む音だった。", "reveal": "鷲尾権三は財団・スポンサーの人物であり、横領と遺言偽造の証拠を消すために湯本千代を手にかけた。凶器は白銀ユキの初期アイテム「銀のペーパーナイフ」で、犯人が盗んで使ったため、持ち主と犯人は別人である。", "hint1": "凶器の持ち主は白銀ユキだが、犯人は別人。盗まれたアイテムが使われている。", "hint2": "犯人の特徴は「重い足音と杖の音が響く」。事件40の記録や人物の秘密と突き合わせると、財団・スポンサーの財団理事長に絞れる。"}, {"case_no": 36, "victim_id": 39, "victim": "刻木時生", "killer_id": 4, "killer": "青羽つむぎ", "weapon_owner_id": 39, "weapon": "精密ドライバー", "cause": "刺創", "location": "時計塔の最上階", "time": "6日目 03:00", "difficulty": "M", "delayed": null, "heart": "『あの資料員が、ここまでするとは』刻木時生は思った。天文時計に仕掛けられた、遺言開封の機構を知る。その秘密を、相手は知っていた。", "vision": "時計塔の最上階の薄暗がりで、資料員の影が精密ドライバーを握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、時計塔の最上階の冷たい空気と、雪を踏む音だった。", "reveal": "青羽つむぎは「無名の助手の影」の仲間であり、天文台と遺言開封の秘密を守るため、あるいは自分の立場を守るために刻木時生を手にかけた。凶器は被害者自身の初期アイテム「精密ドライバー」で、犯人に奪われて使われた。", "hint1": "凶器は被害者刻木時生自身の初期アイテムが奪われたもの。持ち主＝犯人とは限らない。", "hint2": "犯人は天文台職員の資料員。特徴は「考えるとき指先で星座をなぞる」。"}, {"case_no": 37, "victim_id": 1, "victim": "望月澪", "killer_id": 20, "killer": "白銀ユキ", "weapon_owner_id": 20, "weapon": "銀のペーパーナイフ", "cause": "刺創", "location": "台長室", "time": "6日目 06:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』望月澪の心の声は途切れがちだった。創設者の孫で、遺言開封の責任者。旧AI『アルタイル』の停止コードを一人で知る。その秘密を守りたかったのに。", "vision": "台長室で、氷のように冷たい手を持つ人物の影が見えた。手には銀のペーパーナイフらしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "鋭い痛みが一瞬だけ走り、温かいものが服を濡らしていく感覚があった。最後に残ったのは、台長室の冷たい空気と、雪を踏む音だった。", "reveal": "白銀ユキは財団・スポンサーの人物であり、横領と遺言偽造の証拠を消すために望月澪を手にかけた。凶器は犯人自身の初期アイテム「銀のペーパーナイフ」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「刺創」の手がかりが記録の感覚に残っている。", "hint2": "犯人の特徴は「氷のように冷たい手を持つ」。事件38の記録や人物の秘密と突き合わせると、財団・スポンサーの理事長秘書に絞れる。"}, {"case_no": 38, "victim_id": 20, "victim": "白銀ユキ", "killer_id": 16, "killer": "鷲尾権三", "weapon_owner_id": 16, "weapon": "黒檀の指揮杖", "cause": "撲殺", "location": "秘書室", "time": "6日目 09:00", "difficulty": "M", "delayed": null, "heart": "『あの財団理事長が、ここまでするとは』白銀ユキは思った。理事長の命令を、密かにメモに記録し続けている。その秘密を、相手は知っていた。", "vision": "秘書室の薄暗がりで、財団理事長の影が黒檀の指揮杖を握って立っていた。顔は見えないが、職業特有の所作だけがはっきり分かった。", "sense": "頭の奥で鈍い音が響き、視界が星屑のように散った。最後に残ったのは、秘書室の冷たい空気と、雪を踏む音だった。", "reveal": "鷲尾権三は「財団の金庫番」の仲間であり、横領と遺言偽造の証拠を消すために白銀ユキを手にかけた。凶器は犯人自身の初期アイテム「黒檀の指揮杖」だった。", "hint1": "凶器は犯人自身の持ち物。死因は「撲殺」の手がかりが記録の感覚に残っている。", "hint2": "犯人は財団・スポンサーの財団理事長。特徴は「重い足音と杖の音が響く」。"}, {"case_no": 39, "victim_id": 4, "victim": "青羽つむぎ", "killer_id": 16, "killer": "鷲尾権三", "weapon_owner_id": 30, "weapon": "睡眠薬の小瓶", "cause": "毒殺", "location": "封印ドーム", "time": "6日目 12:00", "difficulty": "H", "delayed": null, "heart": "『あの特徴……どこかで見た』青羽つむぎの心の声は途切れがちだった。無名の助手・青羽星作の曾孫。実は創設者が遺産を託した真の相続人。その秘密を守りたかったのに。", "vision": "封印ドームで、重い足音と杖の音が響く人物の影が見えた。手には睡眠薬の小瓶らしいものがあり、彗星の光が一瞬だけそれを照らした。", "sense": "舌の奥に苦い味が広がり、手足の感覚が遠くなっていった。最後に残ったのは、封印ドームの冷たい空気と、雪を踏む音だった。", "reveal": "鷲尾権三は財団・スポンサーの人物であり、横領と遺言偽造の証拠を消すために青羽つむぎを手にかけた。凶器は薬師寺葵の初期アイテム「睡眠薬の小瓶」で、犯人が盗んで使ったため、持ち主と犯人は別人である。", "hint1": "凶器の持ち主は薬師寺葵だが、犯人は別人。盗まれたアイテムが使われている。", "hint2": "犯人の特徴は「重い足音と杖の音が響く」。事件40の記録や人物の秘密と突き合わせると、財団・スポンサーの財団理事長に絞れる。"}, {"case_no": 40, "victim_id": 16, "victim": "鷲尾権三", "killer_id": "self", "killer": "本人（自殺）", "weapon_owner_id": 30, "weapon": "睡眠薬の小瓶", "cause": "毒殺", "location": "彗星観測デッキ", "time": "6日目 15:00", "difficulty": "H", "delayed": null, "heart": "彗星が近づく空の下で、鷲尾権三は思った。『もう逃げられない。天文台基金の横領を長年続け、遺産まで奪おうとする首謀者。その罪を、星の前で認めよう』", "vision": "彗星観測デッキで、鷲尾権三は一人きりだった。手には薬師寺葵の睡眠薬の小瓶があり、彗星の光が窓から差し込んでいた。誰も近づく気配はなかった。", "sense": "舌の奥に苦い味が広がり、手足の感覚が遠くなっていった。最後に聞こえたのは、天文時計の鐘と、自分の震える呼吸だけだった。", "reveal": "鷲尾権三は自ら命を絶った。横領と殺人の連鎖の中心にいた人物が、真の相続人を手にかけた直後、罪を認める言葉を記録装置に残して死んだ。", "hint1": "この事件だけ、犯人は現場に一人しかいなかった。凶器の持ち主は既に亡くなっている。", "hint2": "犯人は被害者本人。死因は、薬剤師の小瓶の中身と関係している。"}], "clusters": [{"name": "創設者の血筋", "members": [11, 12, 13, 14, 15], "desc": "望月家の人々と旧家管理人。家系図の空白と、消された助手の名前をめぐって、長年沈黙を守ってきた。"}, {"name": "観測室の夜勤組", "members": [1, 2, 3, 6, 10], "desc": "台長・観測主任・技師・天文学者・データ担当。彗星観測と旧AI『アルタイル』の管理を担う中核。"}, {"name": "財団の金庫番", "members": [16, 17, 18, 19, 20], "desc": "理事長を中心に、横領・遺言偽造・広報隠蔽を分担してきた財団側の5人。秘書だけが命令の記録を残していた。"}, {"name": "星図を追う報道陣", "members": [21, 22, 23, 24, 25], "desc": "記者・カメラマン・監督・ライター・配信者。それぞれ横領、封印ドーム、肉声テープ、助手の伝記という別々の証拠を持つ。"}, {"name": "雪山の命綱", "members": [26, 27, 28, 29, 30], "desc": "ガイド・医師・看護師・救助隊員・薬剤師。吹雪で閉ざされた天文台で、命と薬を預かる人々。"}, {"name": "麓の村と天文台", "members": [31, 32, 33, 34, 35], "desc": "村長・女将・猟師・教師・宮司。天文台と村の100年の付き合いと、山の伝承を知る。"}, {"name": "芸術家たちの招待席", "members": [36, 37, 38, 39, 40], "desc": "ピアニスト・画家・詩人・時計職人・占星術師。創設者の曲・壁画・詩・天文時計・予言を担う招待客。"}, {"name": "彗星観測チーム", "members": [6, 7, 8, 9, 10], "desc": "天文学・惑星・気象・宇宙物理・データの研究者たち。論文とデータの盗用が、静かな恨みを育てていた。"}, {"name": "無名の助手の影", "members": [4, 1, 24, 38, 39], "desc": "資料員つむぎ、台長、ライター、詩人、時計職人。創設者の助手・青羽星作の名を、表に出そうとしてきた人々。"}]};
+const CHARS = {}; DATA.chars.forEach(c=>CHARS[c.id]=c);
+const CAUSES = ["刺創","絞殺","撲殺","毒殺","溺死","圧死","感電死","窒息死","焼死","失血死"];
+const DIFFNAME = {E:"易",M:"中",H:"難"};
+let state = JSON.parse(localStorage.getItem("hakuya40")||"null") ||
+  {solved:{}, score:0, miss:0, hints:{}, picks:{}};
+function save(){ localStorage.setItem("hakuya40", JSON.stringify(state)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+
+function renderStats(){
+  const n = Object.keys(state.solved).length;
+  document.getElementById("st-solved").textContent = n;
+  document.getElementById("st-score").textContent = state.score;
+  document.getElementById("st-miss").textContent = state.miss;
+  document.getElementById("progress").style.width = (n/40*100)+"%";
+}
+function show(view){
+  ["cases","people","rel","case"].forEach(v=>{
+    document.getElementById("view-"+v).classList.toggle("hidden", v!==view);
+  });
+  ["cases","people","rel"].forEach(v=>{
+    document.getElementById("tab-"+v).classList.toggle("active", v===view || (view==="case"&&v==="cases"));
+  });
+  window.scrollTo(0,0);
+}
+document.getElementById("tab-cases").onclick=()=>{renderCases();show("cases")};
+document.getElementById("tab-people").onclick=()=>{renderPeople();show("people")};
+document.getElementById("tab-rel").onclick=()=>{renderRel();show("rel")};
+
+function renderCases(){
+  let h = `<div class="intro">
+    <p>標高3200メートル、白嶺天文台。76年ぶりに戻る彗星の観測会に、40人が招かれた。</p>
+    <p>吹雪と雪崩で麓への道は閉ざされ、天文台は孤立した。全員に配られた安全用センサーは、死の5分前の<b>心の声・見たもの・感じたこと</b>を記録する。</p>
+    <p>あなたは記録を受け取った調査員。40件の記録から、各事件の<b>犯人・凶器・死因</b>を特定してください。全件解明で、天文台の真相が明らかになります。</p>
+  </div>`;
+  let day = "";
+  for(const c of DATA.cases){
+    const d = c.time.split(" ")[0];
+    if(d!==day){ day=d; h+=`<div class="day">― ${esc(day)} ―</div>`; }
+    const v = CHARS[c.victim_id];
+    const solved = state.solved[c.case_no];
+    h += `<button class="case ${solved?"solved":""}" onclick="openCase(${c.case_no})">
+      <span class="no">事件${c.case_no}</span>
+      <span class="who">${esc(v.name)}<small>${esc(c.time)} ・ ${esc(c.location)} ・ ${esc(v.job)}</small></span>
+      <span class="badge ${c.difficulty}">${DIFFNAME[c.difficulty]}</span>
+      ${solved?'<span class="check">✓</span>':''}
+    </button>`;
+  }
+  h += `<button class="reset" onclick="resetGame()">最初からやり直す</button>`;
+  document.getElementById("view-cases").innerHTML = h;
+  renderStats();
+}
+function resetGame(){
+  if(confirm("進捗をすべて消して最初からやり直しますか？")){
+    state = {solved:{},score:0,miss:0,hints:{},picks:{}}; save(); renderCases(); show("cases");
+  }
+}
+
+let current = null;
+function openCase(no){
+  current = DATA.cases.find(c=>c.case_no===no);
+  const c = current, v = CHARS[c.victim_id];
+  const solved = state.solved[no];
+  const pick = state.picks[no] || {};
+  const hintLevel = state.hints[no]||0;
+  let h = `<button class="back" onclick="renderCases();show('cases')">← 事件一覧へ</button>
+  <div class="victim">
+    <h2>事件${c.case_no}：${esc(v.name)}</h2>
+    <div class="meta">${v.age}歳 ・ ${esc(v.job)} ・ ${esc(v.category)}<br>
+    ${esc(c.time)} ／ ${esc(c.location)} ／ 難易度：${DIFFNAME[c.difficulty]}<br>
+    初期アイテム：${esc(v.item)}</div>
+  </div>
+  <div class="record">
+    <h3>― 死の5分前記録 ―</h3>
+    <div class="label">心の声</div><p>${esc(c.heart)}</p>
+    <div class="label">見たもの</div><p>${esc(c.vision)}</p>
+    <div class="label">聞いた・感じたこと</div><p>${esc(c.sense)}</p>
+  </div>`;
+  if(!solved){
+    h += `<div class="hints">
+      <button onclick="useHint(1)" ${hintLevel>=1?"disabled":""}>ヒント1（-5点）</button>
+      <button onclick="useHint(2)" ${hintLevel>=2?"disabled":""}>ヒント2（-5点）</button>
+    </div>`;
+    if(hintLevel>=1) h += `<div class="hinttext">💡 ${esc(c.hint1)}</div>`;
+    if(hintLevel>=2) h += `<div class="hinttext">💡 ${esc(c.hint2)}</div>`;
+    h += `<div class="answer"><h3>推理を答える</h3>
+      ${pickBtn("killer","犯人", pick.killer)}
+      ${pickBtn("weapon","凶器", pick.weapon)}
+      ${pickBtn("cause","死因", pick.cause)}
+      <button class="judge" id="judge" onclick="judge()" ${pick.killer&&pick.weapon&&pick.cause?"":"disabled"}>判定する</button>
+      <div class="feedback" id="feedback"></div>
+    </div>`;
+  } else {
+    h += `<div class="answer"><h3>解明済み ✓</h3>
+      <p>犯人：<b>${esc(c.killer)}</b><br>凶器：<b>${esc(c.weapon)}</b>（持ち主：${esc(CHARS[c.weapon_owner_id].name)}）<br>死因：<b>${esc(c.cause)}</b></p></div>
+      <div class="reveal"><h3>― 明らかになった人間関係 ―</h3><p>${esc(c.reveal)}</p></div>`;
+    if(no<40) h += `<button class="nextbtn" onclick="openCase(${no+1})">次の事件へ →</button>`;
+    else h += `<button class="nextbtn" onclick="renderRel();show('rel')">真相を見る →</button>`;
+  }
+  document.getElementById("view-case").innerHTML = h;
+  show("case"); renderStats();
+}
+function pickLabel(kind, val){
+  if(!val) return "選ぶ";
+  if(kind==="killer") return val==="self" ? "本人（自殺）" : CHARS[val].name+"（"+CHARS[val].job+"）";
+  if(kind==="weapon") return CHARS[val].item+"（持ち主："+CHARS[val].name+"）";
+  return val;
+}
+function pickBtn(kind, label, val){
+  return `<button class="pick ${val?"filled":""}" onclick="openSheet('${kind}')">
+    <span><small>${label}</small>${esc(pickLabel(kind,val))}</span><span class="arrow">›</span></button>`;
+}
+function useHint(level){
+  const no = current.case_no;
+  if((state.hints[no]||0) >= level) return;
+  state.hints[no] = level; state.score = Math.max(0, state.score-5);
+  save(); openCase(no);
+}
+let sheetKind = null;
+function openSheet(kind){
+  sheetKind = kind;
+  const titles = {killer:"犯人を選ぶ", weapon:"凶器を選ぶ", cause:"死因を選ぶ"};
+  document.getElementById("sheet-title").textContent = titles[kind];
+  const search = document.getElementById("sheet-search");
+  search.value = ""; search.oninput = ()=>renderSheetList(search.value);
+  renderSheetList("");
+  document.getElementById("sheet").classList.add("open");
+}
+function closeSheet(){ document.getElementById("sheet").classList.remove("open"); }
+function renderSheetList(q){
+  let opts = [];
+  if(sheetKind==="killer"){
+    opts = DATA.chars.map(c=>({val:c.id, label:c.name, sub:c.job+"・"+c.category}));
+    opts.push({val:"self", label:"本人（自殺）", sub:""});
+  } else if(sheetKind==="weapon"){
+    opts = DATA.chars.map(c=>({val:c.id, label:c.item, sub:"持ち主："+c.name}));
+  } else {
+    opts = CAUSES.map(c=>({val:c, label:c, sub:""}));
+  }
+  opts = opts.filter(o=>!q || (o.label+o.sub).includes(q));
+  document.getElementById("sheet-list").innerHTML = opts.map(o=>
+    `<button class="opt" onclick="choose('${sheetKind}','${o.val}')">${esc(o.label)}<small>${esc(o.sub)}</small></button>`
+  ).join("") || `<p style="color:var(--muted);padding:12px">見つかりません</p>`;
+}
+function choose(kind, val){
+  const no = current.case_no;
+  state.picks[no] = state.picks[no]||{};
+  state.picks[no][kind] = (kind==="cause"||val==="self") ? val : Number(val);
+  save(); closeSheet(); openCase(no);
+}
+function judge(){
+  const c = current, pick = state.picks[c.case_no]||{};
+  const okK = String(pick.killer)===String(c.killer_id);
+  const okW = Number(pick.weapon)===c.weapon_owner_id;
+  const okC = pick.cause===c.cause;
+  const fb = document.getElementById("feedback");
+  if(okK&&okW&&okC){
+    const penalty = (state.hints[c.case_no]||0)*0; // hints already deducted
+    state.solved[c.case_no] = true;
+    state.score += 100;
+    save(); openCase(c.case_no);
+    if(Object.keys(state.solved).length===40){
+      setTimeout(()=>{ renderRel(); show("rel"); }, 600);
+    }
+  } else {
+    state.miss++; state.score = Math.max(0, state.score-10); save(); renderStats();
+    const mark = ok=>ok?'<span class="ok">○</span>':'<span class="ng">×</span>';
+    fb.innerHTML = `犯人 ${mark(okK)}　凶器 ${mark(okW)}　死因 ${mark(okC)}<br><small style="color:var(--muted)">-10点。記録を読み直してみましょう。</small>`;
+  }
+}
+function renderPeople(){
+  const solvedVictims = new Set(DATA.cases.filter(c=>state.solved[c.case_no]).map(c=>c.victim_id));
+  let h = `<div class="intro"><p>参加者40人。各人の秘密は、その人の事件を解明すると開示されます。</p></div>`;
+  for(const p of DATA.chars){
+    const deathCase = DATA.cases.find(c=>c.victim_id===p.id);
+    h += `<div class="person">
+      <h4>${esc(p.name)} <span style="color:var(--muted);font-size:13px">${p.age}歳</span></h4>
+      <div class="meta">${esc(p.job)} ・ ${esc(p.category)} ・ 初期アイテム：${esc(p.item)}<br>
+      事件${deathCase.case_no}で死亡（${esc(deathCase.time)}・${esc(deathCase.location)}）</div>
+      ${solvedVictims.has(p.id)
+        ? `<div class="secret">🔓 ${esc(p.secret)}</div>`
+        : `<div class="locked">🔒 秘密は事件${deathCase.case_no}の解明で開示</div>`}
+    </div>`;
+  }
+  document.getElementById("view-people").innerHTML = h;
+}
+function renderRel(){
+  const solvedCount = Object.keys(state.solved).length;
+  let h = `<div class="intro"><p>事件を解明するほど、40人の人間関係が見えてきます。各グループは、関係する事件を半分以上解明すると詳細が開示されます。</p></div>`;
+  for(const cl of DATA.clusters){
+    const related = DATA.cases.filter(c=>cl.members.includes(c.victim_id));
+    const done = related.filter(c=>state.solved[c.case_no]).length;
+    const open = done >= Math.ceil(related.length/2);
+    h += `<div class="cluster">
+      <h4>${esc(cl.name)}</h4>
+      <div class="members">${cl.members.map(m=>esc(CHARS[m].name)).join("、")}（解明 ${done}/${related.length}）</div>
+      ${open?`<p>${esc(cl.desc)}</p>`:`<p style="color:var(--muted)">🔒 まだ詳細は分からない…</p>`}
+    </div>`;
+  }
+  if(solvedCount===40){
+    h += `<div class="truth">
+      <h3>― 真相 ―</h3>
+      <p>創設者・望月星一郎は遺言で、遺産のすべてを「星をすべての人のものにする者」に託した。財団理事長・鷲尾権三は長年、天文台基金を横領し、遺言書の写しまで偽造して遺産を奪おうとしていた。</p>
+      <p>真の相続人は血縁の望月家ではなく、創設者を支えながら歴史から消された無名の助手・青羽星作の曾孫、資料員の青羽つむぎだった。旧AI「アルタイル」は遺言開封の条件として40人の記録を集め続け、殺人が起きるたび、その最期の5分を保存した。</p>
+      <p>鷲尾はつむぎを毒殺した後、自ら睡眠薬を服んで罪を認める言葉を残して死んだ。あなたが解明した40件の記録は公開され、遺産は天文台を公共に開く基金となり、青羽星作の名前が100年ぶりに星図へ刻まれる――。</p>
+      <p><b>全事件解明おめでとうございます。最終スコア：${state.score}点（誤答 ${state.miss}回）</b></p>
+    </div>`;
+  } else {
+    h += `<div class="truth"><h3>― 真相 ―</h3>
+      <p>🔒 全40事件を解明すると、天文台の真相が明らかになります（現在 ${solvedCount}/40）。</p></div>`;
+  }
+  document.getElementById("view-rel").innerHTML = h;
+}
+renderCases();
+</script>
+</body>
+</html>
